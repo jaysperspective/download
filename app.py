@@ -198,21 +198,26 @@ def _stars(rating) -> str:
     r = max(0, min(5, int(rating or 0)))
     return "★" * r + "☆" * (5 - r)
 
-def _render_reviews_html(reviews: list) -> str:
+def _render_reviews_html(reviews: list, max_cards: int = 24) -> str:
     """Build the approved-review cards as pre-escaped HTML (user-generated content,
-    so escape here and inject with |safe — autoescaping is on for render_template_string)."""
+    so escape here and inject with |safe — autoescaping is on for render_template_string).
+    Text-less reviews are skipped: they still count toward the aggregate stars but an
+    empty card is just dead space on the page."""
     cards = []
     for rv in reviews:
-        name = html.escape((rv.get("name") or "").strip() or "Anonymous")
         body = html.escape((rv.get("body") or "").strip())
-        body_html = f'<p class="review-body">{body}</p>' if body else ''
+        if not body:
+            continue
+        name = html.escape((rv.get("name") or "").strip() or "Anonymous")
         cards.append(
             '<div class="review-card">'
             f'<div class="review-stars">{_stars(rv.get("rating"))}</div>'
-            f'{body_html}'
+            f'<p class="review-body">{body}</p>'
             f'<div class="review-name">{name}</div>'
             '</div>'
         )
+        if len(cards) >= max_cards:
+            break
     return "".join(cards)
 
 def _record_pageview(path: str):
@@ -5786,7 +5791,7 @@ def index():
         review_count=cnt,
         avg_rating=avg,
         avg_stars=("★" * filled + "☆" * (5 - filled)),
-        reviews_html=_render_reviews_html(approved_reviews(limit=24)),
+        reviews_html=_render_reviews_html(approved_reviews(limit=200), max_cards=24),
         total_downloads="{:,}".format(TOTAL_DOWNLOADS),
     )
 
