@@ -198,26 +198,41 @@ def _stars(rating) -> str:
     r = max(0, min(5, int(rating or 0)))
     return "★" * r + "☆" * (5 - r)
 
+# Reviews longer than this get line-clamped with a "more" toggle on the landing page.
+_REVIEW_CLAMP_CHARS = 320
+
 def _render_reviews_html(reviews: list, max_cards: int = 24) -> str:
     """Build the approved-review cards as pre-escaped HTML (user-generated content,
     so escape here and inject with |safe — autoescaping is on for render_template_string).
     Text-less reviews are skipped: they still count toward the aggregate stars but an
-    empty card is just dead space on the page."""
+    empty card is just dead space on the page. Display order is curated — best social
+    proof first (rating, then review length), not submission order."""
+    with_text = [rv for rv in reviews if (rv.get("body") or "").strip()]
+    with_text.sort(
+        key=lambda rv: (rv.get("rating") or 0, len((rv.get("body") or "").strip()), rv.get("id") or 0),
+        reverse=True,
+    )
     cards = []
-    for rv in reviews:
-        body = html.escape((rv.get("body") or "").strip())
-        if not body:
-            continue
+    for rv in with_text[:max_cards]:
+        body_raw = (rv.get("body") or "").strip()
+        body = html.escape(body_raw)
         name = html.escape((rv.get("name") or "").strip() or "Anonymous")
+        try:
+            date = time.strftime("%b %Y", time.localtime(int(rv.get("created_at") or 0)))
+        except Exception:
+            date = ""
+        date_html = f'<span class="review-date">{date}</span>' if rv.get("created_at") else ''
+        long = len(body_raw) > _REVIEW_CLAMP_CHARS
+        body_cls = "review-body clamp" if long else "review-body"
+        more_html = '<button class="review-more" type="button">more</button>' if long else ''
         cards.append(
             '<div class="review-card">'
             f'<div class="review-stars">{_stars(rv.get("rating"))}</div>'
-            f'<p class="review-body">{body}</p>'
-            f'<div class="review-name">{name}</div>'
+            f'<p class="{body_cls}">{body}</p>'
+            f'{more_html}'
+            f'<div class="review-name">{name}{date_html}</div>'
             '</div>'
         )
-        if len(cards) >= max_cards:
-            break
     return "".join(cards)
 
 def _record_pageview(path: str):
@@ -2808,18 +2823,30 @@ HTML = r"""
     .reviews-title { font-size: 26px; margin: 0 0 26px; }
     .reviews-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left;
+      align-items: start;
     }
     .review-card {
       background: #242222; border: 1px solid #2e2c2c; border-radius: 14px; padding: 20px;
     }
     .review-stars { color: #bf9b3a; font-size: 15px; letter-spacing: 1px; margin-bottom: 10px; }
     .review-body { font-size: 14px; color: #cfc8ce; line-height: 1.55; margin: 0 0 12px; }
+    .review-body.clamp {
+      display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .review-card.open .review-body.clamp { display: block; -webkit-line-clamp: unset; }
+    .review-more {
+      background: none; border: none; padding: 0; margin: -6px 0 12px; cursor: pointer;
+      color: #db52a6; font-size: 13px; font-weight: 600; font-family: inherit;
+    }
+    .review-more:hover { text-decoration: underline; }
     .review-name { font-size: 13px; color: #8a828a; font-weight: 600; }
+    .review-date { color: #5f585e; font-weight: 400; margin-left: 8px; }
     .reviews-cta {
       display: inline-block; margin-top: 26px; color: #db52a6; text-decoration: none;
       font-size: 14px; font-weight: 600;
     }
     .reviews-cta:hover { text-decoration: underline; }
+    @media (max-width: 1000px) { .reviews-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 720px) { .reviews-grid { grid-template-columns: 1fr; } }
     /* Download social-proof counter (under reviews) */
     .dl-proof {
@@ -3362,6 +3389,15 @@ HTML = r"""
           <a class="reviews-cta" href="/review">★ Leave a review</a>
         </div>
       </div>
+      <script>
+        document.querySelector('.reviews-grid').addEventListener('click', function(e){
+          var btn = e.target.closest('.review-more');
+          if (!btn) return;
+          var card = btn.closest('.review-card');
+          card.classList.toggle('open');
+          btn.textContent = card.classList.contains('open') ? 'less' : 'more';
+        });
+      </script>
       {% endif %}
 
       {% if total_downloads %}
