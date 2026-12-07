@@ -42,4 +42,10 @@ Then open the +downloads desktop app, click the extension's **Connect** button
 - Safari: wrap via Xcode (`xcrun safari-web-extension-converter`) — phase 2; Safari
   is stricter about localhost fetches from extensions.
 
+`background` deliberately lists **both** `service_worker` (Chrome) and `scripts`
+(Firefox, which has no extension service workers and refuses to load a manifest
+with only `service_worker`). Each browser uses its own key and ignores the other —
+that needs Chrome 121+ / Firefox 121+, hence the two minimum-version fields. Don't
+drop either key.
+
 Keep `version` in `manifest.json` in step with the desktop app's `VERSION`.

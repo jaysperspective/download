@@ -497,7 +497,7 @@ EXTENSION_FIREFOX_URL = os.environ.get("EXTENSION_FIREFOX_URL", "").strip()
 # yt-local-ui/browser-extension/ — re-sync it (and bump this version to match the
 # desktop VERSION) whenever the extension changes; /extension/download zips it live.
 EXTENSION_DIR = Path(__file__).parent / "browser-extension"
-EXTENSION_VERSION = "4.4.0"
+EXTENSION_VERSION = "4.4.1"
 DESKTOP_BUILDS_DIR = Path(os.environ.get("DESKTOP_BUILDS_DIR") or (_data_dir / "desktop-builds"))
 DESKTOP_BUILDS_DIR.mkdir(parents=True, exist_ok=True)
 # Free-trial edition installers live in their own folder — never mixed with the
