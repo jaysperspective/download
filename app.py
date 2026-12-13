@@ -6096,11 +6096,68 @@ def extension_download():
     )
 
 
+# Crawlers, link unfurlers and prefetchers that follow /desktop/buy. Each real
+# hit mints a Stripe Checkout Session + a pending token, so these get the old
+# interstitial instead (it only creates a session on a human button click).
+_NON_HUMAN_UA = re.compile(
+    r"bot|crawl|spider|slurp|preview|fetch|scrape|monitor|headless|lighthouse|"
+    r"facebookexternalhit|meta-externalagent|meta-webindexer|embedly|whatsapp|"
+    r"telegram|discord|slack|skype|vkshare|nutch|semrush|ahrefs|dataprovider|"
+    r"curl|wget|python-|go-http|okhttp|java/|node-fetch|axios|httpclient|"
+    r"msie |trident/",
+    re.I,
+)
+
+
+def _looks_non_human() -> bool:
+    if request.method != "GET":
+        return True
+    purpose = (request.headers.get("Sec-Purpose") or request.headers.get("Purpose") or "").lower()
+    if "prefetch" in purpose or "prerender" in purpose:
+        return True
+    ua = request.headers.get("User-Agent") or ""
+    return not ua or bool(_NON_HUMAN_UA.search(ua))
+
+
+def _create_desktop_checkout_url() -> str:
+    """Ask the payment app for a desktop Stripe Checkout Session; return its URL or ''.
+
+    Same public endpoint the interstitial's "Continue to Checkout" button POSTs
+    to, called server-side over loopback. X-Forwarded-For carries the buyer's
+    IP so the payment app's ip_hash reflects the visitor, not this container.
+    """
+    try:
+        req = urllib.request.Request(
+            f"{PAYMENT_APP_URL}/payment/api/access/checkout?product=desktop",
+            data=b"{}",
+            headers={
+                "Content-Type": "application/json",
+                "X-Forwarded-For": _client_ip(),
+                "x-forwarded-proto": "https",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read())
+        url = data.get("url", "") if isinstance(data, dict) else ""
+        return url if url.startswith("https://checkout.stripe.com/") else ""
+    except Exception as e:
+        print(f"[desktop/buy] direct checkout failed, falling back: {e}", flush=True)
+        return ""
+
+
 @app.get("/desktop/buy")
 def desktop_buy():
-    # Buy buttons on the landing page point here; hop to the payment app's
-    # desktop checkout. Kept as a stable internal URL so the destination can
-    # change via env var without editing the landing-page HTML.
+    # Buy buttons on the landing page point here. Humans go straight to Stripe
+    # Checkout (the off-brand payment-app interstitial lost ~2/3 of buyers —
+    # see 2026-12-13 funnel read). Bots, prefetches, or any payment-app error
+    # fall back to the interstitial, so this is never worse than before.
+    if not _looks_non_human():
+        url = _create_desktop_checkout_url()
+        if url:
+            resp = redirect(url, code=303)
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
     return redirect(DESKTOP_PAYMENT_URL, code=302)
 
 
