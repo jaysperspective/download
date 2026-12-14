@@ -2307,6 +2307,11 @@ HTML = r"""
           },
           {
             "@type": "Question",
+            "name": "Is the audio lossless?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Only where the source actually has lossless audio. Bandcamp gives real FLAC when the release offers it. Spotify and Apple Music don't let anyone download their files, so +downloads finds each track on YouTube and saves the best audio there (high-quality AAC/Opus, or MP3 if you choose). We never convert lossy audio into a FLAC file and call it lossless. Dolby Atmos and other DRM-protected formats aren't supported." }
+          },
+          {
+            "@type": "Question",
             "name": "Is it legal?",
             "acceptedAnswer": { "@type": "Answer", "text": "+downloads is a tool — what you do with it is on you. We expect downloads only for content you own, content licensed under permissive terms, or content where the source platform permits download." }
           },
@@ -3096,7 +3101,7 @@ HTML = r"""
       <div class="product-hero">
         <span class="product-eyebrow">+downloads for Desktop</span>
         <h2>Own the tool. <span class="grad">No subscriptions.</span></h2>
-        <p>Unlimited downloads, batch jobs, 4K video and lossless audio — all running locally on your Mac or PC. No tokens, no waits, no limits.</p>
+        <p>Unlimited downloads, batch jobs, 4K video and the best audio each source offers — all running locally on your Mac or PC. No tokens, no waits, no limits.</p>
         <div>
           <a class="btn-buy large" href="/desktop/buy">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3442,8 +3447,8 @@ HTML = r"""
         </div>
         <div class="feature">
           <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>
-          <h3>4K + lossless audio</h3>
-          <p>Highest available video resolution and best-source audio. m4a, flac, mp3 — pick what you want.</p>
+          <h3>4K video + honest audio</h3>
+          <p>Highest available video resolution. Real FLAC from Bandcamp when the release offers it; Spotify &amp; Apple Music tracks come via YouTube as high-quality lossy audio — never fake-upconverted FLAC.</p>
         </div>
         <div class="feature">
           <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-12V5l-8-3-8 3v5c0 8 8 12 8 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
@@ -3522,6 +3527,10 @@ HTML = r"""
         <details>
           <summary>Which sites are supported?</summary>
           <div class="faq-body">YouTube, Spotify, Apple Music, SoundCloud, Vimeo, Twitter/X, Facebook, TikTok, Twitch, Bandcamp, Mixcloud, Dailymotion, plus ~1000 others. If a site streams audio or video, there's a good chance we support it.</div>
+        </details>
+        <details>
+          <summary>Is the audio lossless?</summary>
+          <div class="faq-body">Only where the source actually has lossless audio. Bandcamp gives real FLAC when the release offers it. Spotify and Apple Music don't let anyone download their files, so +downloads finds each track on YouTube and saves the best audio there (high-quality AAC/Opus, or MP3 if you choose). We never convert lossy audio into a FLAC file and call it lossless. Dolby Atmos and other DRM-protected formats aren't supported.</div>
         </details>
         <details>
           <summary>Is it legal?</summary>
