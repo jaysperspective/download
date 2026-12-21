@@ -55,7 +55,7 @@ LOG_DIR.mkdir(exist_ok=True)
 # storage — so it stays compatible with the "no user-tracking" privacy policy.
 ANALYTICS_DB = _data_dir / "analytics.db"
 _analytics_lock = threading.Lock()
-_TRACKED_PAGES = {"/", "/desktop/buy", "/desktop/redeem", "/trial", "/review", "/privacy", "/terms", "/troubleshooting", "/extension"}
+_TRACKED_PAGES = {"/", "/desktop/buy", "/desktop/redeem", "/trial", "/review", "/privacy", "/terms", "/troubleshooting", "/extension", "/apple-music-downloader"}
 PAGEVIEW_RETENTION_DAYS = 90
 
 def _analytics_conn():
@@ -3473,7 +3473,7 @@ HTML = r"""
         <div class="sites-pills">
           <span class="site-pill">YouTube</span>
           <span class="site-pill">Spotify</span>
-          <span class="site-pill">Apple Music</span>
+          <a class="site-pill" href="/apple-music-downloader" style="color:inherit;text-decoration:none;">Apple Music</a>
           <span class="site-pill">SoundCloud</span>
           <span class="site-pill">Vimeo</span>
           <span class="site-pill">Twitter / X</span>
@@ -5866,6 +5866,7 @@ def sitemap_xml():
     pages = [
         ("/", "1.0"),
         ("/trial", "0.8"),
+        ("/apple-music-downloader", "0.8"),
         ("/extension", "0.6"),
         ("/review", "0.6"),
         ("/troubleshooting", "0.5"),
@@ -5907,6 +5908,7 @@ _LLMS_TXT = """# +downloads
 - [Home](https://digitaldownloads.space/): Desktop app overview, online tool, pricing and FAQ.
 - [Free trial](https://digitaldownloads.space/trial): Download the free YouTube-only trial edition.
 - [Privacy policy](https://digitaldownloads.space/privacy): How +downloads handles data — no third-party analytics, no tracking SDKs, no IP logging.
+- [Apple Music downloader](https://digitaldownloads.space/apple-music-downloader): Save Apple Music songs, albums and public playlists as tagged MP3s (matched via YouTube; not lossless).
 - [Terms of service](https://digitaldownloads.space/terms): Acceptable use and the user's responsibility for downloaded content.
 
 ## Key facts
@@ -5963,6 +5965,247 @@ def troubleshooting():
         canonical="https://digitaldownloads.space/troubleshooting",
         meta_desc="Help with +downloads: switching from the free trial to the full version, the macOS keychain &ldquo;security&rdquo; prompt about Chrome Safe Storage, and other common questions. Plain-language steps for Mac, Windows and Linux.",
     )
+
+# ── SEO intent landing pages ─────────────────────────────────────────
+# One page per thing people actually search for ("apple music downloader",
+# "spotify to mp3", ...). Data-driven: add an entry to _INTENT_PAGES, then add
+# its path to the sitemap list and _TRACKED_PAGES. Keep the copy HONEST — no
+# lossless/Atmos claims for DRM'd services (see the landing-page audio FAQ).
+# The FAQ list renders twice — visible <details> + FAQPage JSON-LD — from the
+# same data, so the two can't drift.
+_INTENT_PAGE_TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1818">
+  <title>{{ p.title }}</title>
+  <meta name="description" content="{{ p.meta_desc }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="+downloads">
+  <meta property="og:title" content="{{ p.title }}">
+  <meta property="og:description" content="{{ p.meta_desc }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="https://digitaldownloads.space/static/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <script type="application/ld+json">{{ jsonld|safe }}</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #1a1818; color: #f0eef0; min-height: 100vh; line-height: 1.6; }
+    .header { background: #242222; border-bottom: 1px solid #2e2c2c;
+      padding: 0 32px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .logo { font-size: 24px; font-weight: 800; color: #db52a6; letter-spacing: -0.5px; text-decoration: none; white-space: nowrap; }
+    .logo .lo-prefix { color: #f0eef0; font-weight: 700; margin-right: 4px; }
+    .header-cta { font-size: 13px; font-weight: 700; color: #fff; background: #db52a6;
+      padding: 8px 14px; border-radius: 9px; text-decoration: none; white-space: nowrap; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 44px 24px 72px; }
+    .eyebrow { font-size: 12px; font-weight: 700; color: #bf9b3a; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    h1 { font-size: 36px; line-height: 1.15; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 14px; }
+    h1 em { font-style: normal; color: #db52a6; }
+    .lede { font-size: 17px; color: #c8c4c8; margin-bottom: 24px; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .btn { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 700;
+      font-size: 15px; text-decoration: none; }
+    .cta-buy { background: #db52a6; color: #fff; }
+    .cta-buy:hover { background: #c9479a; }
+    .btn-ghost { border: 1px solid #353333; color: #f0eef0; background: #242222; }
+    .btn-ghost:hover { border-color: #db52a6; color: #db52a6; }
+    .fineprint { font-size: 13px; color: #8a868a; margin-bottom: 36px; }
+    h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin: 40px 0 14px; }
+    p, li { font-size: 15px; color: #c8c4c8; }
+    p { margin-bottom: 12px; }
+    strong { color: #f0eef0; font-weight: 600; }
+    a { color: #bf9b3a; }
+    .steps { list-style: none; counter-reset: s; display: grid; gap: 12px; }
+    .steps li { counter-increment: s; background: #242222; border: 1px solid #2e2c2c;
+      border-radius: 12px; padding: 14px 16px 14px 56px; position: relative; }
+    .steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px;
+      width: 26px; height: 26px; border-radius: 50%; background: #db52a6; color: #fff;
+      font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .card { background: #242222; border: 1px solid #2e2c2c; border-radius: 12px; padding: 16px; }
+    .card b { display: block; color: #f0eef0; margin-bottom: 4px; font-size: 15px; }
+    .card span { font-size: 14px; color: #a8a4a8; }
+    .callout { background: rgba(191,155,58,0.07); border: 1px solid rgba(191,155,58,0.22);
+      border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    details { background: #242222; border: 1px solid #2e2c2c; border-radius: 12px; margin-bottom: 10px; }
+    summary { cursor: pointer; padding: 14px 16px; font-weight: 700; color: #f0eef0; font-size: 15px; }
+    details .faq-body { padding: 0 16px 14px; font-size: 14px; color: #c8c4c8; }
+    .final { text-align: center; background: #242222; border: 1px solid #2e2c2c; border-radius: 16px;
+      padding: 28px 20px; margin-top: 44px; }
+    .final h2 { margin-top: 0; }
+    .final .ctas { justify-content: center; }
+    .related { font-size: 14px; color: #8a868a; margin-top: 28px; }
+    footer { text-align: center; padding: 22px 16px; font-size: 12px; color: #555; }
+    footer a { color: #555; text-decoration: underline; text-underline-offset: 3px; }
+    footer .sep { margin: 0 8px; color: #3a3838; }
+    /* The demo breaks out of the 760px text column to their homepage width. */
+    .wide { width: min(940px, calc(100vw - 32px)); margin-left: calc((100% - min(940px, calc(100vw - 32px))) / 2); margin-top: 36px; }
+    .wide .demo { margin-bottom: 8px; }
+    @media (max-width: 560px) { h1 { font-size: 28px; } .header { padding: 0 18px; } }
+    /* ↓ Shared with the homepage — sliced out of HTML at import (see below). */
+    __HOME_SHARED_CSS__
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a class="logo" href="/"><span class="lo-prefix">digital</span>+downloads</a>
+    <a class="header-cta" href="/desktop/buy">Get it &mdash; $3.99</a>
+  </div>
+  <main class="wrap">
+    <div class="eyebrow">{{ p.eyebrow }}</div>
+    <h1>{{ p.h1|safe }}</h1>
+    <p class="lede">{{ p.lede|safe }}</p>
+    <div class="ctas">
+      <a class="btn cta-buy" href="/desktop/buy">Get +downloads &mdash; $3.99</a>
+      <a class="btn btn-ghost" href="/#features">See all features</a>
+    </div>
+    <p class="fineprint">One-time purchase &middot; free updates forever &middot; macOS, Windows &amp; Linux</p>
+
+    <div class="wide">__HOME_DEMO_HTML__</div>
+
+    <h2>{{ p.steps_title }}</h2>
+    <ol class="steps">{% for s in p.steps %}<li>{{ s|safe }}</li>{% endfor %}</ol>
+
+    <h2>What you get</h2>
+    <div class="grid">{% for b in p.benefits %}<div class="card"><b>{{ b[0]|safe }}</b><span>{{ b[1]|safe }}</span></div>{% endfor %}</div>
+
+    <h2>{{ p.honest_title }}</h2>
+    <div class="callout">{{ p.honest|safe }}</div>
+
+    <h2>Questions</h2>
+    {% for q in p.faq %}<details><summary>{{ q[0] }}</summary><div class="faq-body">{{ q[1] }}</div></details>{% endfor %}
+
+    <div class="final">
+      <h2>{{ p.final_title }}</h2>
+      <p>$3.99 once. No subscription, no account, every future version included.</p>
+      <div class="ctas">
+        <a class="btn cta-buy" href="/desktop/buy">Get +downloads &mdash; $3.99</a>
+        <a class="btn btn-ghost" href="/trial">Try the free edition (YouTube only)</a>
+      </div>
+    </div>
+    <p class="related">{{ p.related|safe }}</p>
+  </main>
+  <footer>
+    <a href="/">Home</a><span class="sep">&middot;</span>
+    <a href="/terms">Terms of Service</a><span class="sep">&middot;</span>
+    <a href="/privacy">Privacy Policy</a><span class="sep">&middot;</span>
+    <a href="/troubleshooting">Troubleshooting</a>
+  </footer>
+</body>
+</html>
+"""
+
+
+def _home_slice(start, end):
+    """Cut a block out of the homepage HTML string so the intent pages reuse the
+    exact same interactive demo (+ guided tour) — edit it on the homepage and
+    these pages follow. Fails loudly at import if a marker moves."""
+    i = HTML.index(start)
+    return HTML[i:HTML.index(end, i)]
+
+_INTENT_PAGE_TEMPLATE = (
+    _INTENT_PAGE_TEMPLATE
+    .replace("__HOME_SHARED_CSS__",
+             _home_slice("/* ── Interactive demo", "/* Paused banner */")
+             + _home_slice("    .btn-buy {", "/* Feature grid */"))
+    .replace("__HOME_DEMO_HTML__", _home_slice("<!-- ===== Interactive demo", "{% if reviews_html %}"))
+)
+
+_INTENT_PAGES = {
+    "/apple-music-downloader": {
+        "title": "Apple Music Downloader — Save Songs & Playlists as MP3 · +downloads",
+        "meta_desc": "Paste an Apple Music song, album or playlist link and save it as tagged MP3 files with cover art. A $3.99 one-time desktop app for Mac, Windows and Linux. No Apple ID sign-in, no subscription.",
+        "eyebrow": "Apple Music downloader",
+        "h1": "Turn Apple Music links into <em>MP3s you keep</em>",
+        "lede": "Paste a link to any Apple Music song, album or playlist. +downloads finds every track and saves it as an MP3 with the title, artist and cover art already filled in &mdash; ready for your music library, a USB stick, a car stereo or a burned CD.",
+        "steps_title": "How to download from Apple Music",
+        "steps": [
+            "<strong>Copy the link.</strong> In Apple Music, open the song, album or playlist, then click <strong>Share &rarr; Copy Link</strong>. On the web, just copy the address from <code>music.apple.com</code>.",
+            "<strong>Paste it into +downloads.</strong> The app spots that it&rsquo;s an Apple Music link and shows the track list.",
+            "<strong>Hit Download.</strong> Each track is saved as an MP3, named and tagged, into one folder per album or playlist.",
+        ],
+        "benefits": [
+            ("Songs, albums &amp; playlists", "Grab one track or a whole playlist from a single link."),
+            ("Tagged and organized", "Title, artist, album and cover art are written into every file, so your player shows them correctly."),
+            ("No Apple ID needed", "+downloads only reads the link you paste. It never signs into your Apple Music account."),
+            ("Runs on your computer", "Downloads happen on your machine. Your links and files never pass through our servers."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "Every future version is included. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "How it works (the honest version)",
+        "honest": (
+            "<p>Apple Music doesn&rsquo;t let any app download its actual files &mdash; they&rsquo;re locked with DRM. "
+            "So +downloads reads the track list from your link, finds each song on YouTube, and saves the best audio there as an MP3.</p>"
+            "<p>That means you get <strong>good, high-quality MP3s, not Apple&rsquo;s lossless or Dolby Atmos files</strong>. "
+            "Any tool claiming to give you lossless Apple Music for a few dollars is upconverting and labelling it FLAC &mdash; we won&rsquo;t do that. "
+            "Very occasionally a match picks a live version or a remix; if that happens, paste the right YouTube link for that song instead.</p>"
+        ),
+        "faq": [
+            ("Can I download a whole Apple Music playlist?",
+             "Yes. Paste the playlist link and every track downloads into one folder. Your own personal playlists need a public share link: in Apple Music use Share, then Copy Link."),
+            ("Do I need an Apple Music subscription or an Apple ID?",
+             "No. +downloads never signs into Apple Music. It only reads the song, album or playlist link you paste."),
+            ("What format and quality are the files?",
+             "MP3, with title, artist, album and cover art embedded. The audio comes from the matching track on YouTube, so it's high-quality lossy audio, not Apple's lossless or Dolby Atmos versions."),
+            ("Does it work on Windows and Linux, not just Mac?",
+             "Yes. The desktop app runs on macOS, Windows and Linux, and one $3.99 purchase covers it."),
+            ("Is there a free version?",
+             "There's a free trial edition, but it only downloads from YouTube. Apple Music, Spotify and SoundCloud need the full $3.99 app."),
+            ("Is it a subscription?",
+             "No. It's a one-time $3.99 purchase and all future updates are free."),
+        ],
+        "final_title": "Start saving your Apple Music links",
+        "related": "+downloads also handles Spotify, SoundCloud, Bandcamp (real FLAC when the release offers it), YouTube and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
+    },
+}
+
+
+def _intent_jsonld(path, p):
+    canonical = _SITE_ORIGIN + path
+    graph = [
+        {
+            "@type": "SoftwareApplication",
+            "name": "+downloads",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "macOS, Windows, Linux",
+            "url": canonical,
+            "description": p["meta_desc"],
+            "offers": {"@type": "Offer", "price": "3.99", "priceCurrency": "USD"},
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q,
+                 "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in p["faq"]
+            ],
+        },
+    ]
+    # </ can't appear inside a <script> block; escape it.
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}).replace("</", "<\\/")
+
+
+def _render_intent_page(path):
+    p = _INTENT_PAGES[path]
+    return render_template_string(
+        _INTENT_PAGE_TEMPLATE, p=p, canonical=_SITE_ORIGIN + path,
+        jsonld=_intent_jsonld(path, p),
+    )
+
+
+@app.get("/apple-music-downloader")
+def apple_music_downloader():
+    return _render_intent_page("/apple-music-downloader")
+
+
 
 def _extension_install_card(name, store_url, highlighted):
     """One browser's install block for /extension. Renders a real 'Add to …'
