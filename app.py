@@ -3421,19 +3421,19 @@ HTML = r"""
       <div class="shots">
         <span class="shots-label">A look inside the app</span>
         <div class="shot-hero">
-          <picture><source srcset="/static/shot-app-v4.webp" type="image/webp"><img src="/static/shot-app-v4.png" alt="The +downloads desktop app — downloader, video player and music library in one window" width="2000" height="1062" loading="lazy"></picture>
+          <picture><source srcset="/static/shot-app-v4.webp?v=2" type="image/webp"><img src="/static/shot-app-v4.png" alt="The +downloads desktop app — downloader, video player and music library in one window" width="2000" height="1062" loading="lazy"></picture>
         </div>
         <div class="shot-grid">
           <figure class="shot">
-            <div class="shot-frame"><picture><source srcset="/static/shot-download-v4.webp" type="image/webp"><img src="/static/shot-download-v4.png" alt="Download from YouTube or SoundCloud — paste a link or search by name" width="814" height="910" loading="lazy"></picture></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-download-v4.webp?v=2" type="image/webp"><img src="/static/shot-download-v4.png" alt="Download from YouTube or SoundCloud — paste a link or search by name" width="814" height="910" loading="lazy"></picture></div>
             <figcaption>Paste a link, or search by name</figcaption>
           </figure>
           <figure class="shot">
-            <div class="shot-frame"><picture><source srcset="/static/shot-music-v4.webp" type="image/webp"><img src="/static/shot-music-v4.png" alt="Built-in music player with synced lyrics, queue and loudness normalization" width="580" height="773" loading="lazy"></picture></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-music-v4.webp?v=2" type="image/webp"><img src="/static/shot-music-v4.png" alt="Built-in music player with synced lyrics, queue and loudness normalization" width="580" height="773" loading="lazy"></picture></div>
             <figcaption>Music player with synced lyrics</figcaption>
           </figure>
           <figure class="shot">
-            <div class="shot-frame"><picture><source srcset="/static/shot-cd-v4.webp" type="image/webp"><img src="/static/shot-cd-v4.png" alt="Burn and rip CDs (beta) and pair the +media iOS companion" width="704" height="939" loading="lazy"></picture></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-cd-v4.webp?v=2" type="image/webp"><img src="/static/shot-cd-v4.png" alt="Burn and rip CDs (beta) and pair the +media iOS companion" width="704" height="939" loading="lazy"></picture></div>
             <figcaption>Burn &amp; rip CDs (beta)</figcaption>
           </figure>
         </div>
