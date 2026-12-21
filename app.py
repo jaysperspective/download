@@ -55,7 +55,7 @@ LOG_DIR.mkdir(exist_ok=True)
 # storage — so it stays compatible with the "no user-tracking" privacy policy.
 ANALYTICS_DB = _data_dir / "analytics.db"
 _analytics_lock = threading.Lock()
-_TRACKED_PAGES = {"/", "/desktop/buy", "/desktop/redeem", "/trial", "/review", "/privacy", "/terms", "/troubleshooting", "/extension", "/apple-music-downloader"}
+_TRACKED_PAGES = {"/", "/desktop/buy", "/desktop/redeem", "/trial", "/review", "/privacy", "/terms", "/troubleshooting", "/extension"}  # + every _INTENT_PAGES path
 PAGEVIEW_RETENTION_DAYS = 90
 
 def _analytics_conn():
@@ -3471,16 +3471,16 @@ HTML = r"""
       <div class="sites">
         <div class="sites-label">Works with</div>
         <div class="sites-pills">
-          <span class="site-pill">YouTube</span>
-          <span class="site-pill">Spotify</span>
+          <a class="site-pill" href="/youtube-to-mp3" style="color:inherit;text-decoration:none;">YouTube</a>
+          <a class="site-pill" href="/spotify-to-mp3" style="color:inherit;text-decoration:none;">Spotify</a>
           <a class="site-pill" href="/apple-music-downloader" style="color:inherit;text-decoration:none;">Apple Music</a>
-          <span class="site-pill">SoundCloud</span>
+          <a class="site-pill" href="/soundcloud-downloader" style="color:inherit;text-decoration:none;">SoundCloud</a>
           <span class="site-pill">Vimeo</span>
           <span class="site-pill">Twitter / X</span>
           <span class="site-pill">Facebook</span>
           <span class="site-pill">TikTok</span>
           <span class="site-pill">Twitch</span>
-          <span class="site-pill">Bandcamp</span>
+          <a class="site-pill" href="/bandcamp-downloader" style="color:inherit;text-decoration:none;">Bandcamp</a>
           <span class="site-pill">Mixcloud</span>
           <span class="site-pill">Dailymotion</span>
           <span class="site-pill">+1000 more</span>
@@ -5866,13 +5866,13 @@ def sitemap_xml():
     pages = [
         ("/", "1.0"),
         ("/trial", "0.8"),
-        ("/apple-music-downloader", "0.8"),
         ("/extension", "0.6"),
         ("/review", "0.6"),
         ("/troubleshooting", "0.5"),
         ("/privacy", "0.3"),
         ("/terms", "0.3"),
     ]
+    pages += [(path, "0.8") for path in _INTENT_PAGES]
     lastmod = datetime.now().strftime("%Y-%m-%d")
     urls = "".join(
         f"  <url><loc>{_SITE_ORIGIN}{path}</loc>"
@@ -5909,6 +5909,11 @@ _LLMS_TXT = """# +downloads
 - [Free trial](https://digitaldownloads.space/trial): Download the free YouTube-only trial edition.
 - [Privacy policy](https://digitaldownloads.space/privacy): How +downloads handles data — no third-party analytics, no tracking SDKs, no IP logging.
 - [Apple Music downloader](https://digitaldownloads.space/apple-music-downloader): Save Apple Music songs, albums and public playlists as tagged MP3s (matched via YouTube; not lossless).
+- [Spotify to MP3](https://digitaldownloads.space/spotify-to-mp3): Save Spotify songs, albums and public playlists as tagged MP3s (matched via YouTube; not lossless).
+- [SoundCloud downloader](https://digitaldownloads.space/soundcloud-downloader): Download SoundCloud tracks, sets and playlists directly as M4A or MP3.
+- [YouTube to MP3](https://digitaldownloads.space/youtube-to-mp3): Convert YouTube videos to MP3 up to 320 kbps, no ads.
+- [YouTube video downloader](https://digitaldownloads.space/youtube-video-downloader): Download YouTube videos as MP4 up to 4K.
+- [Bandcamp downloader](https://digitaldownloads.space/bandcamp-downloader): Download Bandcamp tracks and albums directly; real FLAC only when the release offers lossless.
 - [Terms of service](https://digitaldownloads.space/terms): Acceptable use and the user's responsibility for downloaded content.
 
 ## Key facts
@@ -6092,6 +6097,7 @@ _INTENT_PAGE_TEMPLATE = """<!doctype html>
       </div>
     </div>
     <p class="related">{{ p.related|safe }}</p>
+    <p class="related">More guides: {% for path, label in siblings %}<a href="{{ path }}">{{ label }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
   </main>
   <footer>
     <a href="/">Home</a><span class="sep">&middot;</span>
@@ -6121,6 +6127,7 @@ _INTENT_PAGE_TEMPLATE = (
 
 _INTENT_PAGES = {
     "/apple-music-downloader": {
+        "label": "Apple Music downloader",
         "title": "Apple Music Downloader — Save Songs & Playlists as MP3 · +downloads",
         "meta_desc": "Paste an Apple Music song, album or playlist link and save it as tagged MP3 files with cover art. A $3.99 one-time desktop app for Mac, Windows and Linux. No Apple ID sign-in, no subscription.",
         "eyebrow": "Apple Music downloader",
@@ -6165,6 +6172,230 @@ _INTENT_PAGES = {
         "final_title": "Start saving your Apple Music links",
         "related": "+downloads also handles Spotify, SoundCloud, Bandcamp (real FLAC when the release offers it), YouTube and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
     },
+    "/spotify-to-mp3": {
+        "label": "Spotify to MP3",
+        "title": "Spotify to MP3 — Download Songs, Albums & Playlists · +downloads",
+        "meta_desc": "Paste a Spotify song, album or playlist link and save it as tagged MP3 files with cover art. A $3.99 one-time desktop app for Mac, Windows and Linux. No Spotify login, no subscription.",
+        "eyebrow": "Spotify to MP3",
+        "h1": "Turn Spotify links into <em>MP3s you own</em>",
+        "lede": "Paste a link to any Spotify song, album or playlist. +downloads finds every track and saves it as an MP3 with the title, artist and cover art filled in &mdash; files that keep playing after you cancel, offline, on any device.",
+        "steps_title": "How to convert Spotify to MP3",
+        "steps": [
+            "<strong>Copy the link.</strong> In Spotify, click <strong>&middot;&middot;&middot; &rarr; Share &rarr; Copy link</strong> on a song, album or playlist. On the web, copy the address from <code>open.spotify.com</code>.",
+            "<strong>Paste it into +downloads.</strong> The app recognises the Spotify link and reads the track list.",
+            "<strong>Hit Download.</strong> Every track is saved as an MP3, named and tagged, in its own album or playlist folder.",
+        ],
+        "benefits": [
+            ("Songs, albums &amp; playlists", "One song or a whole playlist from a single link."),
+            ("Tagged and organized", "Title, artist, album and cover art are embedded, so your player shows them correctly."),
+            ("No Spotify login", "+downloads only reads the link you paste. It never touches your Spotify account."),
+            ("Runs on your computer", "Downloads happen on your machine. Your links and files never pass through our servers."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "Every future version is included. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "How it works (the honest version)",
+        "honest": (
+            "<p>Spotify doesn&rsquo;t let any app download its actual audio files &mdash; they&rsquo;re encrypted. "
+            "So +downloads reads the track list from your link, finds each song on YouTube, and saves the best audio there as an MP3.</p>"
+            "<p>You get <strong>good, high-quality MP3s, not Spotify&rsquo;s own files and not lossless</strong>. "
+            "We never upconvert lossy audio and call it FLAC. Very occasionally a match picks a live version or a remix; "
+            "if that happens, paste the right YouTube link for that song instead.</p>"
+        ),
+        "faq": [
+            ("Can I download a whole Spotify playlist?",
+             "Yes. Paste the playlist link and every track downloads into one folder. The playlist has to be public, which is the default for playlists you share."),
+            ("Do I need Spotify Premium or to log in?",
+             "No. +downloads never signs into Spotify. It only reads the song, album or playlist link you paste."),
+            ("What quality are the MP3s?",
+             "High-quality MP3 with title, artist, album and cover art embedded. The audio comes from the matching track on YouTube, so it is lossy audio, not lossless."),
+            ("Will the files keep working if I cancel Spotify?",
+             "Yes. They're ordinary MP3 files on your computer. They play in any music app, on any device, forever."),
+            ("Is there a free version?",
+             "There's a free trial edition, but it only downloads from YouTube. Spotify, Apple Music and SoundCloud need the full $3.99 app."),
+            ("Is it a subscription?",
+             "No. It's a one-time $3.99 purchase and all future updates are free."),
+        ],
+        "final_title": "Start saving your Spotify playlists",
+        "related": "+downloads also handles Apple Music, SoundCloud, Bandcamp, YouTube and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
+    },
+    "/soundcloud-downloader": {
+        "label": "SoundCloud downloader",
+        "title": "SoundCloud Downloader for Mac & PC — Tracks & Sets · +downloads",
+        "meta_desc": "Download SoundCloud tracks, sets and playlists straight from SoundCloud as M4A or MP3, tagged with cover art. A $3.99 one-time desktop app for Mac, Windows and Linux.",
+        "eyebrow": "SoundCloud downloader",
+        "h1": "Download SoundCloud tracks and <em>whole sets</em>",
+        "lede": "Paste a SoundCloud track, set or playlist link and +downloads saves the audio straight from SoundCloud &mdash; no matching, no guesswork &mdash; with the artwork and title already filled in. Perfect for mixes, DJ sets and tracks that never hit the big streaming services.",
+        "steps_title": "How to download from SoundCloud",
+        "steps": [
+            "<strong>Copy the link.</strong> On SoundCloud, click <strong>Share</strong> under a track or set and copy the link, or copy the address from your browser.",
+            "<strong>Paste it into +downloads.</strong> Pick <strong>M4A</strong> (best quality, the default) or <strong>MP3</strong> (plays on anything).",
+            "<strong>Hit Download.</strong> Sets and playlists download track by track into one folder.",
+        ],
+        "benefits": [
+            ("Straight from SoundCloud", "Audio comes from SoundCloud itself, so you get exactly the track you linked."),
+            ("Tracks, sets &amp; playlists", "Grab one track or a whole set or playlist from a single link."),
+            ("M4A or MP3", "Keep the best quality as M4A, or choose MP3 for older players and car stereos."),
+            ("Runs on your computer", "Downloads happen on your machine. Your links and files never pass through our servers."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "Every future version is included. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "What you should know",
+        "honest": (
+            "<p>+downloads saves what SoundCloud publicly streams, in the quality SoundCloud streams it. "
+            "It never signs into your SoundCloud account, so subscriber-only or private content isn&rsquo;t available.</p>"
+            "<p>If an artist offers a proper download (often lossless WAV or FLAC) through SoundCloud&rsquo;s own Download button or a buy link, "
+            "that file will be better than any stream &mdash; grab it there and support them.</p>"
+        ),
+        "faq": [
+            ("Can I download a whole SoundCloud set or playlist?",
+             "Yes. Paste the set or playlist link and every track downloads into one folder."),
+            ("What format are the files?",
+             "M4A by default, which keeps the best quality SoundCloud streams. You can switch to MP3 if you need it to play on older devices."),
+            ("Do I need a SoundCloud account?",
+             "No. +downloads never signs in. It only reads the public link you paste."),
+            ("Is it the actual track or a match from somewhere else?",
+             "The actual track. SoundCloud audio downloads directly from SoundCloud with no matching step."),
+            ("Is there a free version?",
+             "There's a free trial edition, but it only downloads from YouTube. SoundCloud needs the full $3.99 app."),
+            ("Is it a subscription?",
+             "No. It's a one-time $3.99 purchase and all future updates are free."),
+        ],
+        "final_title": "Start saving your SoundCloud favourites",
+        "related": "+downloads also handles Bandcamp, Spotify, Apple Music, YouTube and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
+    },
+    "/youtube-to-mp3": {
+        "label": "YouTube to MP3",
+        "title": "YouTube to MP3 for Mac & Windows — No Ads, No Pop-ups · +downloads",
+        "meta_desc": "Convert YouTube videos to MP3 up to 320 kbps with a clean desktop app — no ads, no pop-ups, no sketchy converter sites. $3.99 one-time for Mac, Windows and Linux, with a free trial.",
+        "eyebrow": "YouTube to MP3",
+        "h1": "YouTube to MP3, <em>without the sketchy sites</em>",
+        "lede": "No pop-ups, no fake Download buttons, no &ldquo;allow notifications&rdquo;. Paste a YouTube link into +downloads and get a clean MP3 on your computer, up to 320 kbps &mdash; then play it in the built-in music player or drop it on any device.",
+        "steps_title": "How to convert YouTube to MP3",
+        "steps": [
+            "<strong>Copy the link</strong> from YouTube&rsquo;s address bar or its <strong>Share</strong> button.",
+            "<strong>Paste it into +downloads</strong> and choose <strong>Audio (MP3)</strong>. Pick a bitrate, or leave it on Best.",
+            "<strong>Hit Download.</strong> The MP3 lands in your Downloads folder and in the app&rsquo;s library. Paste several links at once and they queue up.",
+        ],
+        "benefits": [
+            ("No ads, no pop-ups", "A real app on your computer &mdash; nothing to click past, nothing installed behind your back."),
+            ("Up to 320 kbps", "Choose 128, 192, 256 or 320 kbps, or Best to keep the top quality available."),
+            ("Batch downloads", "Paste a list of links and each one downloads in turn."),
+            ("Built-in music player", "Finished songs go straight into the player and your library, ready to play offline."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "When YouTube changes things, updates fix it. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "Why not a free converter site?",
+        "honest": (
+            "<p>Free YouTube-to-MP3 sites pay for themselves with aggressive ads, redirects and fake buttons, and many quietly cap quality. "
+            "+downloads runs on your own computer, built on the open-source yt-dlp and ffmpeg, and costs $3.99 once.</p>"
+            "<p>If you&rsquo;re comfortable in a terminal, yt-dlp itself is free and excellent. +downloads is for everyone who&rsquo;d rather paste a link and press a button. "
+            "Only download content you have the right to &mdash; see our <a href=\"/terms\">terms</a>.</p>"
+        ),
+        "faq": [
+            ("Is there a free version?",
+             "Yes. The free trial edition downloads from YouTube, audio and video, for 7 days with up to 5 downloads a day. The full $3.99 app removes both limits."),
+            ("What bitrate are the MP3s?",
+             "You choose: 128, 192, 256 or 320 kbps, or Best quality. The source is YouTube's own audio, so 320 kbps won't add detail that wasn't in the upload, but it won't lose any either."),
+            ("Can I download several videos at once?",
+             "Yes. Paste multiple links and each one queues and downloads in turn."),
+            ("Does it have ads or bundled software?",
+             "No. There are no ads, no toolbars and no extra software. It's a $3.99 app that runs on your computer."),
+            ("Does it work on Mac and Windows?",
+             "Yes, and on Linux. One $3.99 purchase covers it."),
+            ("Can I also download the video?",
+             "Yes. Switch to Video (MP4) to save it at up to 4K, or whatever the highest resolution the upload has."),
+        ],
+        "final_title": "Get clean MP3s from YouTube",
+        "related": "Want the video instead? See the <a href=\"/youtube-video-downloader\">YouTube video downloader</a>. +downloads also handles Spotify, Apple Music, SoundCloud and about 1,000 other sites.",
+    },
+    "/youtube-video-downloader": {
+        "label": "YouTube video downloader",
+        "title": "YouTube Video Downloader — 4K, 1080p MP4 for Mac & PC · +downloads",
+        "meta_desc": "Download YouTube videos as MP4 in 4K, 1080p, 720p or 480p with a clean desktop app. No ads, no pop-ups. $3.99 one-time for Mac, Windows and Linux, with a free trial.",
+        "eyebrow": "YouTube video downloader",
+        "h1": "Save YouTube videos in <em>up to 4K</em>",
+        "lede": "Paste a YouTube link, pick a resolution and get an MP4 that plays everywhere. +downloads handles the fiddly part &mdash; fetching the best video and audio and merging them &mdash; so you just press Download.",
+        "steps_title": "How to download a YouTube video",
+        "steps": [
+            "<strong>Copy the link</strong> from YouTube&rsquo;s address bar or its <strong>Share</strong> button.",
+            "<strong>Paste it into +downloads</strong> and choose <strong>Video (MP4)</strong>, then a quality: Best, 4K / Max, 1080p, 720p or 480p.",
+            "<strong>Hit Download.</strong> The MP4 saves to your computer and plays in the app&rsquo;s built-in video player.",
+        ],
+        "benefits": [
+            ("Up to 4K", "4K / Max grabs the highest resolution the upload has. Best gives the top quality that plays on every device."),
+            ("MP4 that plays anywhere", "Video and audio are merged into one standard MP4 file."),
+            ("Built-in video player", "Watch downloads inside the app &mdash; no other software needed."),
+            ("No ads, no pop-ups", "A real app on your computer, not a converter site full of fake buttons."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "When YouTube changes things, updates fix it. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "What you should know",
+        "honest": (
+            "<p>&ldquo;Best&rdquo; is capped at 1080p on purpose: above that, YouTube serves formats some players and phones can&rsquo;t open. "
+            "Choose <strong>4K / Max</strong> when you want every pixel and your device can play it.</p>"
+            "<p>+downloads is built on the open-source yt-dlp and ffmpeg. Only download content you have the right to &mdash; see our <a href=\"/terms\">terms</a>.</p>"
+        ),
+        "faq": [
+            ("Can it download 4K YouTube videos?",
+             "Yes. Choose 4K / Max to get the highest resolution the video was uploaded in, including 4K."),
+            ("What's the difference between Best and 4K / Max?",
+             "Best picks the highest quality that plays on every device, up to 1080p. 4K / Max goes higher when the upload allows it, in formats a few older players can't open."),
+            ("Is there a free version?",
+             "Yes. The free trial edition downloads YouTube video and audio for 7 days, with up to 5 downloads a day. The full $3.99 app removes both limits."),
+            ("Can I get just the audio?",
+             "Yes. Switch to Audio (MP3) and choose a bitrate up to 320 kbps."),
+            ("Does it work on Mac and Windows?",
+             "Yes, and on Linux. One $3.99 purchase covers it."),
+            ("Is it a subscription?",
+             "No. It's a one-time $3.99 purchase and all future updates are free."),
+        ],
+        "final_title": "Start saving YouTube videos",
+        "related": "Only need the sound? See <a href=\"/youtube-to-mp3\">YouTube to MP3</a>. +downloads also handles Vimeo, TikTok, Twitter/X and about 1,000 other sites.",
+    },
+    "/bandcamp-downloader": {
+        "label": "Bandcamp downloader",
+        "title": "Bandcamp Downloader — Real FLAC When Offered · +downloads",
+        "meta_desc": "Download Bandcamp tracks and albums directly from Bandcamp, in FLAC when the release offers lossless — never fake-upconverted. A $3.99 one-time desktop app for Mac, Windows and Linux.",
+        "eyebrow": "Bandcamp downloader",
+        "h1": "Bandcamp downloads, <em>honest about quality</em>",
+        "lede": "Paste a Bandcamp track or album link and +downloads saves it straight from Bandcamp &mdash; FLAC when the release offers lossless, the original format otherwise. Never a lossy file renamed to look lossless.",
+        "steps_title": "How to download from Bandcamp",
+        "steps": [
+            "<strong>Copy the link</strong> to a Bandcamp track or album from your browser&rsquo;s address bar.",
+            "<strong>Paste it into +downloads</strong> and choose <strong>FLAC when offered</strong> (the default) or <strong>MP3</strong>.",
+            "<strong>Hit Download.</strong> Albums save track by track into one folder, tagged.",
+        ],
+        "benefits": [
+            ("Straight from Bandcamp", "No YouTube matching &mdash; you get the release you linked."),
+            ("Real FLAC when offered", "Lossless when the release has it; otherwise the original format, untouched."),
+            ("Tracks &amp; albums", "Grab one track or a whole album from a single link."),
+            ("Runs on your computer", "Downloads happen on your machine. Your links and files never pass through our servers."),
+            ("Mac, Windows &amp; Linux", "One purchase covers whichever computer you use."),
+            ("Free updates forever", "Every future version is included. No subscription, no upgrade fee."),
+        ],
+        "honest_title": "Our quality promise",
+        "honest": (
+            "<p>Some downloaders take a compressed stream, convert it to FLAC and call it lossless. The file gets bigger; the sound doesn&rsquo;t get better. "
+            "+downloads only gives you FLAC when the release actually offers lossless audio, and keeps everything else in its original format.</p>"
+            "<p>It never signs into your account or gets around a paywall. If you love a record, buy it on Bandcamp &mdash; artists get most of the money there.</p>"
+        ),
+        "faq": [
+            ("Is the FLAC real lossless?",
+             "Yes. +downloads only saves FLAC when the Bandcamp release offers lossless audio. If it doesn't, the file stays in its original format instead of being upconverted to a fake FLAC."),
+            ("Can I download a whole Bandcamp album?",
+             "Yes. Paste the album link and every track downloads into one folder."),
+            ("Does it get around Bandcamp's paywall?",
+             "No. It never signs into your account or bypasses a paywall. Buy the music on Bandcamp to support the artist."),
+            ("Does it use YouTube for Bandcamp?",
+             "No. Bandcamp downloads come directly from Bandcamp, with no matching step."),
+            ("Is there a free version?",
+             "There's a free trial edition, but it only downloads from YouTube. Bandcamp needs the full $3.99 app."),
+            ("Is it a subscription?",
+             "No. It's a one-time $3.99 purchase and all future updates are free."),
+        ],
+        "final_title": "Start saving Bandcamp releases",
+        "related": "+downloads also handles SoundCloud, Spotify, Apple Music, YouTube and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
+    },
 }
 
 
@@ -6198,12 +6429,18 @@ def _render_intent_page(path):
     return render_template_string(
         _INTENT_PAGE_TEMPLATE, p=p, canonical=_SITE_ORIGIN + path,
         jsonld=_intent_jsonld(path, p),
+        siblings=[(k, v["label"]) for k, v in _INTENT_PAGES.items() if k != path],
     )
 
 
-@app.get("/apple-music-downloader")
-def apple_music_downloader():
-    return _render_intent_page("/apple-music-downloader")
+# Every intent page gets a route, a sitemap entry and page-view tracking just by
+# being in _INTENT_PAGES.
+for _ip_path in _INTENT_PAGES:
+    app.add_url_rule(
+        _ip_path, endpoint="intent" + _ip_path.replace("/", "_").replace("-", "_"),
+        view_func=lambda _p=_ip_path: _render_intent_page(_p), methods=["GET"],
+    )
+_TRACKED_PAGES.update(_INTENT_PAGES)
 
 
 
