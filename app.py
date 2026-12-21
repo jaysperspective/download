@@ -2216,7 +2216,7 @@ HTML = r"""
   <meta name="apple-mobile-web-app-title" content="+downloads">
   <meta name="description" content="Download any audio or video from YouTube, Spotify, Apple Music, SoundCloud and more. Use it online or get the desktop app for unlimited downloads — $3.99 one-time, free updates forever. macOS, Windows and Linux.">
   <link rel="manifest" href="/static/manifest.json">
-  <title>+downloads — Save anything you can stream</title>
+  <title>+downloads — YouTube, Spotify &amp; Apple Music Downloader for Mac &amp; PC</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
@@ -2226,7 +2226,7 @@ HTML = r"""
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="+downloads">
-  <meta property="og:title" content="+downloads — Save anything you can stream">
+  <meta property="og:title" content="+downloads — YouTube, Spotify &amp; Apple Music Downloader for Mac &amp; PC">
   <meta property="og:description" content="Download any audio or video from YouTube, Spotify, Apple Music, SoundCloud and 1000+ more sites. Online tool or a $3.99 one-time desktop app — free updates forever, macOS, Windows and Linux.">
   <meta property="og:url" content="https://digitaldownloads.space/">
   <meta property="og:image" content="https://digitaldownloads.space/static/og-image.png">
@@ -2235,7 +2235,7 @@ HTML = r"""
   <meta property="og:image:alt" content="digital +downloads — save anything you can stream">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="+downloads — Save anything you can stream">
+  <meta name="twitter:title" content="+downloads — YouTube, Spotify &amp; Apple Music Downloader for Mac &amp; PC">
   <meta name="twitter:description" content="Download audio or video from YouTube, Spotify, Apple Music, SoundCloud and 1000+ more. $3.99 one-time desktop app, free updates forever.">
   <meta name="twitter:image" content="https://digitaldownloads.space/static/og-image.png">
   <script type="application/ld+json">
@@ -3053,6 +3053,7 @@ HTML = r"""
       text-align: center; padding: 36px 16px 28px;
       font-size: 12px; color: #555; border-top: 1px solid #242222; margin-top: 40px;
     }
+    .footer-guides { margin-bottom: 12px; line-height: 2; }
     .site-footer a { color: #888; text-decoration: none; }
     .site-footer a:hover { color: #db52a6; }
     .site-footer .sep { margin: 0 8px; color: #3a3838; }
@@ -3416,19 +3417,19 @@ HTML = r"""
       <div class="shots">
         <span class="shots-label">A look inside the app</span>
         <div class="shot-hero">
-          <img src="/static/shot-app-v4.png" alt="The +downloads desktop app — downloader, video player and music library in one window" width="2000" height="1062" loading="lazy">
+          <picture><source srcset="/static/shot-app-v4.webp" type="image/webp"><img src="/static/shot-app-v4.png" alt="The +downloads desktop app — downloader, video player and music library in one window" width="2000" height="1062" loading="lazy"></picture>
         </div>
         <div class="shot-grid">
           <figure class="shot">
-            <div class="shot-frame"><img src="/static/shot-download-v4.png" alt="Download from YouTube or SoundCloud — paste a link or search by name" width="814" height="910" loading="lazy"></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-download-v4.webp" type="image/webp"><img src="/static/shot-download-v4.png" alt="Download from YouTube or SoundCloud — paste a link or search by name" width="814" height="910" loading="lazy"></picture></div>
             <figcaption>Paste a link, or search by name</figcaption>
           </figure>
           <figure class="shot">
-            <div class="shot-frame"><img src="/static/shot-music-v4.png" alt="Built-in music player with synced lyrics, queue and loudness normalization" width="580" height="773" loading="lazy"></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-music-v4.webp" type="image/webp"><img src="/static/shot-music-v4.png" alt="Built-in music player with synced lyrics, queue and loudness normalization" width="580" height="773" loading="lazy"></picture></div>
             <figcaption>Music player with synced lyrics</figcaption>
           </figure>
           <figure class="shot">
-            <div class="shot-frame"><img src="/static/shot-cd-v4.png" alt="Burn and rip CDs (beta) and pair the +media iOS companion" width="704" height="939" loading="lazy"></div>
+            <div class="shot-frame"><picture><source srcset="/static/shot-cd-v4.webp" type="image/webp"><img src="/static/shot-cd-v4.png" alt="Burn and rip CDs (beta) and pair the +media iOS companion" width="704" height="939" loading="lazy"></picture></div>
             <figcaption>Burn &amp; rip CDs (beta)</figcaption>
           </figure>
         </div>
@@ -3601,6 +3602,16 @@ HTML = r"""
   </div>
 
   <footer class="site-footer">
+    <nav class="footer-guides" aria-label="Guides">
+      Guides:
+      <a href="/youtube-to-mp3">YouTube to MP3</a><span class="sep">·</span>
+      <a href="/youtube-video-downloader">YouTube video downloader</a><span class="sep">·</span>
+      <a href="/spotify-to-mp3">Spotify to MP3</a><span class="sep">·</span>
+      <a href="/apple-music-downloader">Apple Music downloader</a><span class="sep">·</span>
+      <a href="/soundcloud-downloader">SoundCloud downloader</a><span class="sep">·</span>
+      <a href="/bandcamp-downloader">Bandcamp downloader</a><span class="sep">·</span>
+      <a href="/4k-video-downloader-alternative">4K Video Downloader alternative</a>
+    </nav>
     <a href="/terms">Terms of Service</a>
     <span class="sep">·</span>
     <a href="/privacy">Privacy Policy</a>
@@ -4577,7 +4588,7 @@ _DESKTOP_TRIAL_HTML = """<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1a1818">
-  <title>Free Trial &middot; +downloads for Desktop</title>
+  <title>Free YouTube Downloader for Mac &amp; Windows — +downloads</title>
   <meta name="description" content="Try +downloads for Desktop free — a no-cost, YouTube-only edition of the media downloader for macOS, Windows and Linux. Upgrade any time for 1000+ supported sites.">
   <link rel="canonical" href="https://digitaldownloads.space/trial">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -5860,6 +5871,20 @@ def robots_txt():
     )
     return Response(body, mimetype="text/plain")
 
+# Real last-content-change dates. Google ignores <lastmod> once it learns the
+# dates are always "today", so BUMP the entry when you meaningfully change that
+# page's content (intent pages: set "updated" in _INTENT_PAGES, or the default).
+_SITEMAP_LASTMOD = {
+    "/": "2026-12-21",
+    "/trial": "2026-12-21",
+    "/extension": "2026-12-07",
+    "/review": "2026-11-15",
+    "/troubleshooting": "2026-09-04",
+    "/privacy": "2026-05-21",
+    "/terms": "2026-05-21",
+}
+_INTENT_DEFAULT_UPDATED = "2026-12-21"
+
 @app.get("/sitemap.xml")
 def sitemap_xml():
     # Public, indexable pages only — priority hints the crawler, not a ranking.
@@ -5873,10 +5898,9 @@ def sitemap_xml():
         ("/terms", "0.3"),
     ]
     pages += [(path, "0.8") for path in _INTENT_PAGES]
-    lastmod = datetime.now().strftime("%Y-%m-%d")
     urls = "".join(
         f"  <url><loc>{_SITE_ORIGIN}{path}</loc>"
-        f"<lastmod>{lastmod}</lastmod>"
+        f"<lastmod>{_SITEMAP_LASTMOD.get(path) or _INTENT_PAGES.get(path, {}).get('updated', _INTENT_DEFAULT_UPDATED)}</lastmod>"
         f"<priority>{prio}</priority></url>\n"
         for path, prio in pages
     )
