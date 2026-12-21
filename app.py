@@ -30,6 +30,10 @@ from email.mime.text import MIMEText
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 
+import mimetypes
+# The slim Docker image's mime table lacks .webp, so static WebP was served as
+# application/octet-stream (+ nosniff) — register it so <picture> sources load.
+mimetypes.add_type("image/webp", ".webp")
 app = Flask(__name__)
 
 DOWNLOAD_DIR = os.environ.get("DOWNLOAD_DIR") or os.path.expanduser("~/Downloads/YT")
