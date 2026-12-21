@@ -5913,6 +5913,7 @@ _LLMS_TXT = """# +downloads
 - [SoundCloud downloader](https://digitaldownloads.space/soundcloud-downloader): Download SoundCloud tracks, sets and playlists directly as M4A or MP3.
 - [YouTube to MP3](https://digitaldownloads.space/youtube-to-mp3): Convert YouTube videos to MP3 up to 320 kbps, no ads.
 - [YouTube video downloader](https://digitaldownloads.space/youtube-video-downloader): Download YouTube videos as MP4 up to 4K.
+- [4K Video Downloader alternative](https://digitaldownloads.space/4k-video-downloader-alternative): How +downloads compares with 4K Video Downloader Plus (price, device limit, supported sites).
 - [Bandcamp downloader](https://digitaldownloads.space/bandcamp-downloader): Download Bandcamp tracks and albums directly; real FLAC only when the release offers lossless.
 - [Terms of service](https://digitaldownloads.space/terms): Acceptable use and the user's responsibility for downloaded content.
 
@@ -6037,6 +6038,17 @@ _INTENT_PAGE_TEMPLATE = """<!doctype html>
     .card { background: #242222; border: 1px solid #2e2c2c; border-radius: 12px; padding: 16px; }
     .card b { display: block; color: #f0eef0; margin-bottom: 4px; font-size: 15px; }
     .card span { font-size: 14px; color: #a8a4a8; }
+    .cmp { width: 100%; border-collapse: separate; border-spacing: 0; background: #242222;
+      border: 1px solid #2e2c2c; border-radius: 12px; overflow: hidden; font-size: 14px; }
+    .cmp th, .cmp td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid #2e2c2c; }
+    .cmp tr:last-child td { border-bottom: none; }
+    .cmp thead th { color: #8a868a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cmp thead th.us { color: #db52a6; }
+    .cmp td:first-child { color: #f0eef0; font-weight: 600; width: 26%; }
+    .cmp td.us { color: #f0eef0; background: rgba(219,82,166,0.06); }
+    .cmp td { color: #a8a4a8; }
+    .cmp-note { font-size: 12px; color: #77737a; margin-top: 10px; }
+    @media (max-width: 560px) { .cmp th, .cmp td { padding: 10px; font-size: 13px; } }
     .callout { background: rgba(191,155,58,0.07); border: 1px solid rgba(191,155,58,0.22);
       border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
     .callout p:last-child { margin-bottom: 0; }
@@ -6074,7 +6086,17 @@ _INTENT_PAGE_TEMPLATE = """<!doctype html>
     </div>
     <p class="fineprint">One-time purchase &middot; free updates forever &middot; macOS, Windows &amp; Linux</p>
 
+    {% if p.table %}
+    <h2 style="margin-top:28px;">{{ p.table_title }}</h2>
+    <table class="cmp">
+      <thead><tr><th></th><th class="us">{{ p.table_cols[0] }}</th><th>{{ p.table_cols[1] }}</th></tr></thead>
+      <tbody>{% for r in p.table %}<tr><td>{{ r[0]|safe }}</td><td class="us">{{ r[1]|safe }}</td><td>{{ r[2]|safe }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="cmp-note">{{ p.table_note|safe }}</p>
+    {% endif %}
+
     <div class="wide">__HOME_DEMO_HTML__</div>
+
 
     <h2>{{ p.steps_title }}</h2>
     <ol class="steps">{% for s in p.steps %}<li>{{ s|safe }}</li>{% endfor %}</ol>
@@ -6351,6 +6373,65 @@ _INTENT_PAGES = {
         ],
         "final_title": "Start saving YouTube videos",
         "related": "Only need the sound? See <a href=\"/youtube-to-mp3\">YouTube to MP3</a>. +downloads also handles Vimeo, TikTok, Twitter/X and about 1,000 other sites.",
+    },
+    "/4k-video-downloader-alternative": {
+        "label": "4K Video Downloader alternative",
+        "title": "4K Video Downloader Alternative — $3.99 Once · +downloads",
+        "meta_desc": "Comparing +downloads with 4K Video Downloader Plus: a $3.99 one-time desktop app with no device limit that also handles Spotify, Apple Music and Bandcamp links. Mac, Windows and Linux.",
+        "eyebrow": "4K Video Downloader alternative",
+        "h1": "A 4K Video Downloader alternative for <em>$3.99, once</em>",
+        "lede": "4K Video Downloader Plus is a solid, long-running app. If you mostly need YouTube video, it does the job. +downloads costs less, has no device limit, and also takes Spotify, Apple Music and Bandcamp links. Here&rsquo;s an honest side-by-side.",
+        "table_title": "+downloads vs 4K Video Downloader Plus",
+        "table_cols": ("+downloads", "4K Video Downloader Plus"),
+        "table": [
+            ("Price", "<strong>$3.99 one-time</strong>, every future update included", "Paid plans start at $19.95: yearly subscriptions, or lifetime keys"),
+            ("Devices", "No activation and no device limit", "Up to 3 devices per license"),
+            ("Free version", "7-day trial, YouTube only, 5 downloads a day", "Permanent free tier with quantity limits"),
+            ("YouTube video up to 4K", "Yes", "Yes"),
+            ("SoundCloud", "Yes", "Yes"),
+            ("Spotify &amp; Apple Music links", "Yes &mdash; matched via YouTube, saved as tagged MP3", "Not listed as supported"),
+            ("Bandcamp", "Yes &mdash; real FLAC when the release offers it", "Not listed as supported"),
+            ("Linux", "Yes (AppImage)", "Ubuntu 22.04+ (GNOME only)"),
+        ],
+        "table_note": "4K Video Downloader Plus details are from 4kdownload.com, checked December 21, 2026. Prices and plans can change, so check their site for the latest. 4K Video Downloader is a trademark of its owner; +downloads isn&rsquo;t affiliated with it.",
+        "steps_title": "Switching takes a minute",
+        "steps": [
+            "<strong>Get +downloads</strong> for $3.99. The installer downloads right after checkout, for Mac, Windows or Linux.",
+            "<strong>Paste any link</strong> &mdash; YouTube, SoundCloud, Spotify, Apple Music, Bandcamp and about 1,000 other sites.",
+            "<strong>Pick a format and hit Download.</strong> Video up to 4K as MP4, or audio as MP3 up to 320 kbps.",
+        ],
+        "benefits": [
+            ("Pay once, keep it", "$3.99 one time. No yearly renewal, no upgrade fee, free updates forever."),
+            ("Music services too", "Spotify and Apple Music songs, albums and playlists become tagged MP3s."),
+            ("Real FLAC from Bandcamp", "Lossless when the release has it &mdash; never upconverted to fake FLAC."),
+            ("Built-in players &amp; library", "Downloads go straight into a music player, video player and library."),
+            ("No device limit", "There&rsquo;s no activation step. Install it on the computers you use."),
+            ("Runs on your computer", "Downloads happen on your machine. Your links and files never pass through our servers."),
+        ],
+        "honest_title": "When 4K Video Downloader is the better pick",
+        "honest": (
+            "<p>If you want to <strong>subscribe to YouTube channels inside the app</strong>, need "
+            "<strong>several simultaneous downloads</strong>, or need a <strong>commercial-use licence</strong>, 4K Video Downloader Plus&rsquo;s paid plans "
+            "are built for that. Its permanent free tier also suits someone who only grabs the odd video.</p>"
+            "<p>+downloads is for people who want one cheap app for video <em>and</em> music &mdash; including links from Spotify, Apple Music and Bandcamp &mdash; "
+            "without a subscription. Spotify and Apple Music tracks are matched on YouTube and saved as high-quality MP3, not lossless.</p>"
+        ),
+        "faq": [
+            ("Is +downloads really cheaper than 4K Video Downloader?",
+             "Yes. +downloads is $3.99 once, with all future updates included. According to 4kdownload.com, 4K Video Downloader Plus paid plans start at $19.95, sold as yearly subscriptions or lifetime keys."),
+            ("Does +downloads download 4K YouTube videos?",
+             "Yes. Choose 4K / Max to get the highest resolution the video was uploaded in, including 4K."),
+            ("Can +downloads download from Spotify and Apple Music?",
+             "Yes. Paste a song, album or playlist link and each track is found on YouTube and saved as a tagged MP3. It's high-quality lossy audio, not lossless."),
+            ("How many computers can I use it on?",
+             "+downloads has no activation step or device limit. One $3.99 purchase covers the computers you use."),
+            ("Is there a free version of +downloads?",
+             "There's a free 7-day trial edition for YouTube, with up to 5 downloads a day. The full $3.99 app removes those limits and adds every other site."),
+            ("Are you affiliated with 4K Video Downloader?",
+             "No. 4K Video Downloader is a separate product and a trademark of its owner. The comparison uses details from its official website, checked December 21, 2026."),
+        ],
+        "final_title": "Try the $3.99 alternative",
+        "related": "+downloads handles YouTube, Spotify, Apple Music, SoundCloud, Bandcamp and about 1,000 other sites. <a href=\"/\">See everything it does &rarr;</a>",
     },
     "/bandcamp-downloader": {
         "label": "Bandcamp downloader",
